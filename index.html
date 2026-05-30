@@ -8,7 +8,93 @@
 
 <h1>Columbo Booking Manager</h1>
 
-<p>Nếu bạn thấy dòng này thì website đã hoạt động.</p>
+<input id="guest_name" placeholder="Tên khách">
+<br><br>
+
+<input id="phone" placeholder="Số điện thoại">
+<br><br>
+
+<button onclick="saveBooking()">
+Lưu Booking
+</button>
+
+<h2>Danh sách booking</h2>
+
+<div id="bookings"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const supabaseUrl =
+"https://bxpwaupgngsjfaphumgq.supabase.co";
+
+const supabaseKey =
+"sb_publishable_pAC7nXxerpgLEpzhnmHf3Q_Qj02Jusu";
+
+const supabase =
+window.supabase.createClient(
+  supabaseUrl,
+  supabaseKey
+);
+
+async function saveBooking() {
+
+  const guest_name =
+    document.getElementById("guest_name").value;
+
+  const phone =
+    document.getElementById("phone").value;
+
+  const { error } =
+    await supabase
+      .from("bookings")
+      .insert([
+        {
+          guest_name,
+          phone,
+          booking_date: "2025-06-01",
+          booking_time: "18:00"
+        }
+      ]);
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  loadBookings();
+}
+
+async function loadBookings(){
+
+  const { data } =
+    await supabase
+      .from("bookings")
+      .select("*")
+      .order("id", { ascending:false });
+
+  let html = "";
+
+  data.forEach(item => {
+
+    html += `
+      <div>
+        ${item.guest_name}
+        -
+        ${item.phone}
+      </div>
+    `;
+  });
+
+  document.getElementById(
+    "bookings"
+  ).innerHTML = html;
+}
+
+loadBookings();
+
+</script>
 
 </body>
 </html>
